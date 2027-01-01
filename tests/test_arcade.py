@@ -152,5 +152,17 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(response.read(), (self.server.site_root / source.lstrip('/')).read_bytes())
 
 
+    def test_dockerfile_grants_non_root_read_access_to_app(self):
+        dockerfile = (Path(__file__).resolve().parent.parent / 'Dockerfile').read_text(encoding='utf-8')
+        lines = [line.strip() for line in dockerfile.splitlines() if line.strip() and not line.strip().startswith('#')]
+        user_idx = next(i for i, line in enumerate(lines) if line.startswith('USER 10001:10001'))
+        before_user = '\n'.join(lines[:user_idx])
+        self.assertRegex(
+            before_user,
+            r'chmod\s+-R\s+a\+rX\s+/app',
+            'Dockerfile must grant non-root user read/traverse access to /app before switching to USER 10001:10001',
+        )
+
+
 if __name__ == '__main__':
     unittest.main()
