@@ -12,7 +12,7 @@ COPY --from=engine /engine /app/engine
 COPY server.py catalog.py ./
 COPY scripts/fetch_cheats.py ./scripts/fetch_cheats.py
 COPY site ./site
-RUN mkdir /roms && chown 10001:10001 /roms
+RUN mkdir /roms && chown 10001:10001 /roms && chmod -R a+rX /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 ROM_ROOT=/roms PORT=8080
 USER 10001:10001
 EXPOSE 8080
